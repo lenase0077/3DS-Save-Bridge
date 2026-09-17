@@ -1,0 +1,14 @@
+# Desktop build outputs and local sync data.
+/build/
+/build-*/
+/dist/
+/savebridge-data/
+
+# 3DS build outputs.
+/3ds/build/
+/3ds/*.3dsx
+/3ds/*.elf
+/3ds/*.smdh
+
+# Credentials are local-only.
+/savebridge.ini
