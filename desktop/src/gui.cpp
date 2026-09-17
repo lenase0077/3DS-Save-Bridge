@@ -38,6 +38,31 @@ std::string executable_directory() {
   return separator == std::string::npos ? "." : result.substr(0, separator);
 }
 
+std::string settings_path() {
+  std::array<char, MAX_PATH> directory{};
+  if (FAILED(SHGetFolderPathA(nullptr, CSIDL_LOCAL_APPDATA, nullptr, SHGFP_TYPE_CURRENT, directory.data()))) {
+    return executable_directory() + "\\savebridge-gui.ini";
+  }
+  const std::string savebridge_directory = std::string(directory.data()) + "\\SaveBridge";
+  if (!CreateDirectoryA(savebridge_directory.c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS) {
+    return executable_directory() + "\\savebridge-gui.ini";
+  }
+  return savebridge_directory + "\\settings.ini";
+}
+
+std::string saved_storage() {
+  std::array<char, MAX_PATH> storage{};
+  const std::string path = settings_path();
+  GetPrivateProfileStringA("SaveBridge", "storage", "", storage.data(), static_cast<DWORD>(storage.size()), path.c_str());
+  return storage[0] == '\0' ? executable_directory() + "\\savebridge-data" : storage.data();
+}
+
+void save_storage() {
+  std::array<char, MAX_PATH> storage{};
+  GetWindowTextA(storage_edit, storage.data(), static_cast<int>(storage.size()));
+  if (storage[0] != '\0') WritePrivateProfileStringA("SaveBridge", "storage", storage.data(), settings_path().c_str());
+}
+
 std::string local_ipv4() {
   char hostname[256]{};
   if (gethostname(hostname, sizeof(hostname)) != 0) return "Unavailable";
@@ -132,6 +157,7 @@ void start_server(HWND window) {
     MessageBoxA(window, "Choose a folder where the PC mirror will be stored.", "SaveBridge", MB_ICONWARNING);
     return;
   }
+  save_storage();
   const std::string server_path = executable_directory() + "\\savebridge-server.exe";
   if (GetFileAttributesA(server_path.c_str()) == INVALID_FILE_ATTRIBUTES) {
     MessageBoxA(window, "savebridge-server.exe must be in the same folder as this application.", "SaveBridge", MB_ICONERROR);
@@ -179,7 +205,10 @@ void browse_storage(HWND window) {
   PIDLIST_ABSOLUTE selected = SHBrowseForFolderA(&browse);
   if (selected == nullptr) return;
   std::array<char, MAX_PATH> path{};
-  if (SHGetPathFromIDListA(selected, path.data())) SetWindowTextA(storage_edit, path.data());
+  if (SHGetPathFromIDListA(selected, path.data())) {
+    SetWindowTextA(storage_edit, path.data());
+    save_storage();
+  }
   CoTaskMemFree(selected);
 }
 
@@ -208,7 +237,7 @@ void update_progress(const std::string& line) {
 LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM w_param, LPARAM l_param) {
   switch (message) {
     case WM_CREATE: {
-      const std::string default_storage = executable_directory() + "\\savebridge-data";
+      const std::string default_storage = saved_storage();
       CreateWindowA("STATIC", "SaveBridge", WS_CHILD | WS_VISIBLE, 20, 18, 300, 24, window, nullptr, nullptr, nullptr);
       CreateWindowA("STATIC", "PC mirror folder", WS_CHILD | WS_VISIBLE, 20, 52, 190, 20, window, nullptr, nullptr, nullptr);
       storage_edit = CreateWindowExA(WS_EX_CLIENTEDGE, "EDIT", default_storage.c_str(), WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 20, 74, 360, 24, window, reinterpret_cast<HMENU>(kStorageEdit), nullptr, nullptr);

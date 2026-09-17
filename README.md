@@ -41,6 +41,8 @@ Run `dist\savebridge-gui.exe`. It is built next to `savebridge-server.exe` autom
 
 The server stores each 3DS folder under the selected backup folder. Allow TCP port `38521` when Windows Firewall asks for permission on a private network.
 
+The selected PC backup folder is remembered in `%LOCALAPPDATA%\SaveBridge\settings.ini` and restored the next time the application opens.
+
 During a transfer, the application shows the direction, current file, file progress, and aggregate progress for the synchronization plan.
 
 ## 3DS application

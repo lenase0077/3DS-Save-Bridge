@@ -2,12 +2,19 @@ ifeq ($(strip $(DEVKITARM)),)
 $(error "Please set DEVKITARM. Install devkitPro with libctru first.")
 endif
 
-include $(DEVKITARM)/3ds_rules
-
 TARGET := savebridge
 BUILD := build
 SOURCES := source
 INCLUDES := include
+
+APP_TITLE := SaveBridge
+APP_DESCRIPTION := 3DS save synchronization
+APP_AUTHOR := Leandro
+APP_ICON = $(TOPDIR)/assets/icon-48.png
+APP_SMALL_ICON = $(TOPDIR)/assets/icon-24.png
+_3DSXFLAGS = --smdh=$(OUTPUT).smdh
+
+include $(DEVKITARM)/3ds_rules
 
 ARCH := -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
 CFLAGS := -g -Wall -Wextra -O2 -mword-relocations -ffunction-sections $(ARCH)
@@ -46,6 +53,12 @@ export OFILES := $(OBJECTS)
 all: $(OUTPUT).3dsx
 
 $(OUTPUT).3dsx: $(OUTPUT).elf
+$(OUTPUT).3dsx: $(OUTPUT).smdh
+
+$(OUTPUT).smdh: $(APP_ICON) $(APP_SMALL_ICON) $(MAKEFILE_LIST)
+	$(SILENTCMD)smdhtool --create "$(APP_TITLE)" "$(APP_DESCRIPTION)" "$(APP_AUTHOR)" $(APP_ICON) $@ $(APP_SMALL_ICON)
+	$(SILENTMSG) built ... $(notdir $@)
+
 $(OUTPUT).elf: $(OBJECTS)
 
 -include $(DEPENDS)
