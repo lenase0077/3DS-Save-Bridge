@@ -1,8 +1,11 @@
-# SaveBridge
+# SaveBridge 
+<img width="48" height="48" alt="icon-48" src="https://github.com/user-attachments/assets/ee14a6cc-d5a2-423e-8693-aa1e6fc2dfba" />
 
 SaveBridge synchronizes save folders between a modded Nintendo 3DS and a PC on the same local network.
 
 The 3DS never connects to a cloud provider. The PC runs the companion server and keeps a mirror of each configured folder. During a sync, the newest version of every file wins. Files are never deleted automatically.
+
+
 
 ## Important: choose dedicated folders
 
@@ -44,6 +47,9 @@ The server stores each 3DS folder under the selected backup folder. Allow TCP po
 The selected PC backup folder is remembered in `%LOCALAPPDATA%\SaveBridge\settings.ini` and restored the next time the application opens.
 
 During a transfer, the application shows the direction, current file, file progress, and aggregate progress for the synchronization plan.
+
+<img width="516" height="508" alt="image" src="https://github.com/user-attachments/assets/76652c52-e67e-4a65-b052-3999d0d607ea" />
+
 
 ## 3DS application
 
